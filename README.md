@@ -26,7 +26,7 @@ O objetivo não é substituir soluções consolidadas, mas explorar a compartime
 * Local do cofre configurável (`--vault` ou `VAULT_PATH`)
 * Backups automáticos e manuais, com restauração
 * Troca de senha mestra
-* Limpeza automática da área de transferência após recuperação de segredos
+* Limpeza automática da área de transferência após recuperação de segredos (no modo interativo)
 * Campos adicionais em cada registro (usuário, URL, TOTP, notas)
 
 ## Como funciona
@@ -184,6 +184,18 @@ Alterar senha mestra:
 python3 token_vault_secure.py changepass
 ```
 
+Excluir registro (pede o nome de novo para confirmar):
+
+```bash
+python3 token_vault_secure.py delete github
+```
+
+Restaurar um backup:
+
+```bash
+python3 token_vault_secure.py restore
+```
+
 > **Atenção:** valores passados como argumento (`--segredo` no `add`; `--codigo1` e `--codigo2` no `get`) ficam no histórico do shell e podem aparecer na lista de processos. Para segredos de verdade, prefira o modo interativo, que não deixa esses valores no histórico do shell.
 
 ### Local do cofre
@@ -217,7 +229,7 @@ Perder o arquivo do cofre, ou qualquer um dos dois códigos de um registro, sign
 * Nonces aleatórios para cada operação de criptografia
 * Salts independentes por registro
 * KDF e parâmetros gravados em cada registro (mudar as variáveis `VAULT_ARGON2_*` ou `VAULT_PBKDF2_ITERS` não quebra registros já criados)
-* Limpeza automática da área de transferência
+* Limpeza automática da área de transferência (no modo interativo)
 * Sanitização de entradas do usuário
 
 ### Modelo de ameaças
