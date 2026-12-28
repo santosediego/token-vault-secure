@@ -241,7 +241,7 @@ Não foi projetado para resistir a:
 * A limpeza de memória em Python não é garantida: strings são imutáveis e podem permanecer em memória por algum tempo após o uso.
 * A sobrescrita de arquivos temporários é feita em modo melhor-esforço e não garante remoção física definitiva em SSDs ou sistemas com journaling.
 * A segurança da segunda camada depende da qualidade dos códigos usados para derivar as chaves.
-* A senha recuperada é exibida no terminal e copiada para a área de transferência (que é limpa depois de 30 segundos).
+* A senha recuperada é exibida no terminal; no modo interativo, também é copiada para a área de transferência (limpa depois de 30 segundos, com o programa aberto).
 
 ## Solução de problemas
 

@@ -1022,6 +1022,12 @@ def cli_mode(args: argparse.Namespace) -> None:
                 print(f" - {lbl}")
         elif args.command == "add":
             alias = sanitize_label(args.nome, maxlen=120)
+            if not alias or not is_valid_alias(alias):
+                print("Nome inválido. Use letras, números, espaço e os símbolos - _ @ .")
+                return
+            if alias in vault:
+                print("Já existe um registro com esse nome.")
+                return
             lembrete1 = sanitize_label(args.lembrete1, maxlen=120) if args.lembrete1 is not None else safe_input("Lembrete do código 1 (Enter para 'Código 1'): ", maxlen=120, keep_unicode=True)
             lembrete1 = lembrete1 or DEFAULT_LEMBRETES[0]
             lembrete2 = sanitize_label(args.lembrete2, maxlen=120) if args.lembrete2 is not None else safe_input("Lembrete do código 2 (Enter para 'Código 2'): ", maxlen=120, keep_unicode=True)
@@ -1029,6 +1035,9 @@ def cli_mode(args: argparse.Namespace) -> None:
             k1 = gen_codigo_auto()
             k2 = gen_codigo_auto()
             secret = args.segredo or getpass.getpass("Segredo (senha, token, chave de API): ")
+            if not secret:
+                print("Segredo vazio; abortando.")
+                return
             # extras from CLI JSON
             extras = {}
             if getattr(args, "campos_json", None):
@@ -1050,6 +1059,7 @@ def cli_mode(args: argparse.Namespace) -> None:
                 "meta": {"dica1_name": lembrete1, "dica2_name": lembrete2, "created": _now_ts()},
                 "data": encrypt_entry_data(payload_bytes, k1, k2)
             }
+            create_backup("bak")
             save_vault(vault, passphrase)
             print(f"\nRegistro criado: {alias}")
             print_codes(lembrete1, k1, lembrete2, k2,
@@ -1059,7 +1069,6 @@ def cli_mode(args: argparse.Namespace) -> None:
                 print("\nCampos adicionais:")
                 for kk, vv in extras.items():
                     print(f" - {kk}: {vv}")
-            copy_with_timeout(secret)
             # cleanup
             secret = None; payload_bytes = None
             gc.collect()
@@ -1082,7 +1091,6 @@ def cli_mode(args: argparse.Namespace) -> None:
                     print("\nCampos adicionais:")
                     for k, v in extras.items():
                         print(f" - {k}: {v}")
-                copy_with_timeout(secret)
             except KdfUnavailable as e:
                 print(f"\n{e}")
             except Exception:
